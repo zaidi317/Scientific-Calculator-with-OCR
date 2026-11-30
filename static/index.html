@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniCalc Studio — Universal Calculator & Equation Photo Solver</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">∑</div>
+        <div>
+          <div class="brand-name">OmniCalc</div>
+          <div class="brand-sub">Universal Math & OCR</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-tab="scientific">
+          <span class="nav-icon">🧮</span><span>Scientific</span>
+        </button>
+        <button class="nav-item" data-tab="photo">
+          <span class="nav-icon">📷</span><span>Photo & Draw Solver</span>
+        </button>
+        <button class="nav-item" data-tab="algebra">
+          <span class="nav-icon">𝑥</span><span>Algebra & Equations</span>
+        </button>
+        <button class="nav-item" data-tab="calculus">
+          <span class="nav-icon">∫</span><span>Calculus & ODEs</span>
+        </button>
+        <button class="nav-item" data-tab="graph">
+          <span class="nav-icon">📈</span><span>2D Graphing</span>
+        </button>
+        <button class="nav-item" data-tab="matrix">
+          <span class="nav-icon">▦</span><span>Matrices</span>
+        </button>
+        <button class="nav-item" data-tab="stats">
+          <span class="nav-icon">📊</span><span>Statistics & Prob.</span>
+        </button>
+        <button class="nav-item" data-tab="programmer">
+          <span class="nav-icon">0x</span><span>Programmer & Primes</span>
+        </button>
+        <button class="nav-item" data-tab="units">
+          <span class="nav-icon">⚖️</span><span>Units & Finance</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="setting-row">
+          <label for="global-angle-mode">Angle</label>
+          <div class="segmented" id="angle-segmented">
+            <button type="button" class="seg-btn active" data-angle="rad">RAD</button>
+            <button type="button" class="seg-btn" data-angle="deg">DEG</button>
+            <button type="button" class="seg-btn" data-angle="grad">GRAD</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label>Theme</label>
+          <button type="button" class="ghost-btn" id="theme-toggle">☀️ Light Mode</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-title" id="topbar-title">Scientific Calculator</div>
+        <div class="topbar-actions">
+          <button type="button" class="pill-btn" id="quick-photo-btn">📷 Upload Equation Picture</button>
+          <button type="button" class="ghost-btn" id="history-toggle-btn">History (<span id="history-count">0</span>)</button>
+        </div>
+      </header>
+
+      <div class="workspace-grid">
+        <section class="panel-area">
+          <!-- TAB 1: SCIENTIFIC -->
+          <div class="tab-pane active" id="tab-scientific">
+            <div class="calc-display-card">
+              <div class="calc-status-bar">
+                <span class="badge" id="sci-angle-badge">RAD</span>
+                <span class="badge muted" id="sci-mem-badge">M: 0</span>
+                <span class="hint-text">Supports implicit multiplication, complex (i), nCr, factorials, equations (=)</span>
+              </div>
+              <input type="text" id="sci-input" class="expr-input" placeholder="e.g. 2*sin(pi/4) + sqrt(16) or 3x + 5 = 20" autocomplete="off" />
+              <div class="result-strip" id="sci-result-strip">
+                <div class="result-primary" id="sci-primary">0</div>
+                <div class="result-meta" id="sci-meta"></div>
+              </div>
+              <div class="result-actions">
+                <button type="button" class="mini-btn" id="sci-copy-btn">Copy Result</button>
+                <button type="button" class="mini-btn" id="sci-graph-btn">Plot in Graph</button>
+                <button type="button" class="mini-btn" id="sci-steps-btn">Toggle Steps</button>
+              </div>
+            </div>
+
+            <div class="steps-box hidden" id="sci-steps-box"></div>
+
+            <div class="keypad-toolbar">
+              <button type="button" class="tool-btn" id="sci-shift-btn">2nd</button>
+              <button type="button" class="tool-btn mem-btn" data-mem="MC">MC</button>
+              <button type="button" class="tool-btn mem-btn" data-mem="MR">MR</button>
+              <button type="button" class="tool-btn mem-btn" data-mem="M+">M+</button>
+              <button type="button" class="tool-btn mem-btn" data-mem="M-">M-</button>
+              <button type="button" class="tool-btn" data-insert="Ans">Ans</button>
+            </div>
+
+            <div class="sci-keypad" id="sci-keypad">
+              <!-- Row 1 -->
+              <button class="k-btn fn" data-insert="sin(" data-shift="asin(">sin</button>
+              <button class="k-btn fn" data-insert="cos(" data-shift="acos(">cos</button>
+              <button class="k-btn fn" data-insert="tan(" data-shift="atan(">tan</button>
+              <button class="k-btn fn" data-insert="ln(" data-shift="exp(">ln</button>
+              <button class="k-btn fn" data-insert="log10(" data-shift="log2(">log₁₀</button>
+              <button class="k-btn danger" data-action="clear">AC</button>
+              <button class="k-btn op" data-action="backspace">⌫</button>
+
+              <!-- Row 2 -->
+              <button class="k-btn fn" data-insert="sinh(" data-shift="asinh(">sinh</button>
+              <button class="k-btn fn" data-insert="cosh(" data-shift="acosh(">cosh</button>
+              <button class="k-btn fn" data-insert="tanh(" data-shift="atanh(">tanh</button>
+              <button class="k-btn fn" data-insert="sqrt(" data-shift="cbrt(">√</button>
+              <button class="k-btn fn" data-insert="^2" data-shift="^3">x²</button>
+              <button class="k-btn op" data-insert="(">(</button>
+              <button class="k-btn op" data-insert=")">)</button>
+
+              <!-- Row 3 -->
+              <button class="k-btn fn" data-insert="pi" data-shift="tau">π</button>
+              <button class="k-btn fn" data-insert="e" data-shift="phi">e</button>
+              <button class="k-btn fn" data-insert="^" data-shift="nthroot(">xʸ</button>
+              <button class="k-btn num" data-insert="7">7</button>
+              <button class="k-btn num" data-insert="8">8</button>
+              <button class="k-btn num" data-insert="9">9</button>
+              <button class="k-btn op" data-insert="/">÷</button>
+
+              <!-- Row 4 -->
+              <button class="k-btn fn" data-insert="!" data-shift="gamma(">n!</button>
+              <button class="k-btn fn" data-insert="nCr(" data-shift="nPr(">nCr</button>
+              <button class="k-btn fn" data-insert="abs(" data-shift="mod(">|x|</button>
+              <button class="k-btn num" data-insert="4">4</button>
+              <button class="k-btn num" data-insert="5">5</button>
+              <button class="k-btn num" data-insert="6">6</button>
+              <button class="k-btn op" data-insert="*">×</button>
+
+              <!-- Row 5 -->
+              <button class="k-btn fn" data-insert="i" data-shift="arg(">i</button>
+              <button class="k-btn fn" data-insert="x" data-shift="y">x</button>
+              <button class="k-btn fn" data-insert="%" data-shift="=">%</button>
+              <button class="k-btn num" data-insert="1">1</button>
+              <button class="k-btn num" data-insert="2">2</button>
+              <button class="k-btn num" data-insert="3">3</button>
+              <button class="k-btn op" data-insert="-">−</button>
+
+              <!-- Row 6 -->
+              <button class="k-btn fn" data-insert="floor(" data-shift="ceil(">⌊x⌋</button>
+              <button class="k-btn fn" data-insert="gcd(" data-shift="lcm(">gcd</button>
+              <button class="k-btn fn" data-insert="=" data-shift=",">=</button>
+              <button class="k-btn num" data-insert="0">0</button>
+              <button class="k-btn num" data-insert=".">.</button>
+              <button class="k-btn accent" data-action="eval">=</button>
+              <button class="k-btn op" data-insert="+">+</button>
+            </div>
+          </div>
+
+          <!-- TAB 2: PHOTO & DRAW EQUATION SOLVER -->
+          <div class="tab-pane" id="tab-photo">
+            <div class="split-two">
+              <div class="card">
+                <div class="card-header">
+                  <h3>1. Upload Picture, Paste (Ctrl+V), or Draw Equation</h3>
+                  <div class="segmented" id="photo-source-tabs">
+                    <button type="button" class="seg-btn active" data-psrc="upload">Upload / Paste</button>
+                    <button type="button" class="seg-btn" data-psrc="draw">Draw Pad</button>
+                  </div>
+                </div>
+
+                <!-- Upload / Paste Panel -->
+                <div id="photo-upload-pane">
+                  <div class="drop-zone" id="drop-zone">
+                    <input type="file" id="equation-file-input" accept="image/*" hidden />
+                    <div class="drop-icon">🖼️</div>
+                    <div class="drop-title">Drop equation image here, click to browse, or press <kbd>Ctrl+V</kbd></div>
+                    <div class="drop-sub">Supports PNG, JPG, WEBP — screenshots, textbook crops, equations, systems</div>
+                    <div class="drop-actions">
+                      <button type="button" class="pill-btn" id="browse-file-btn">Choose Picture</button>
+                    </div>
+                  </div>
+                  <div class="sample-bar">
+                    <span>Try sample picture:</span>
+                    <button type="button" class="mini-btn sample-img-btn" data-eq="2x + 5 = 15">2x + 5 = 15</button>
+                    <button type="button" class="mini-btn sample-img-btn" data-eq="x^2 - 5x + 6 = 0">x² - 5x + 6 = 0</button>
+                    <button type="button" class="mini-btn sample-img-btn" data-eq="(3x + 1)/2 = 7">(3x+1)/2 = 7</button>
+                  </div>
+                </div>
+
+                <!-- Draw Canvas Panel -->
+                <div id="photo-draw-pane" class="hidden">
+                  <div class="draw-toolbar">
+                    <label>Stroke <input type="range" id="pen-size" min="3" max="14" value="6" /></label>
+                    <button type="button" class="mini-btn" id="draw-undo-btn">Undo</button>
+                    <button type="button" class="mini-btn" id="draw-clear-btn">Clear</button>
+                    <button type="button" class="pill-btn" id="draw-solve-btn">Scan & Solve Drawing</button>
+                  </div>
+                  <canvas id="draw-canvas" width="560" height="220"></canvas>
+                </div>
+
+                <!-- Optional Vision Settings -->
+                <details class="vision-settings">
+                  <summary>OCR Engine Settings (Default: 100% Offline Local Math CNN)</summary>
+                  <div class="form-grid compact">
+                    <label>Mode
+                      <select id="vision-provider">
+                        <option value="">Local Offline Math CNN + Geometry (Default)</option>
+                        <option value="gemini">Optional: Gemini Vision API</option>
+                        <option value="openai">Optional: OpenAI Vision API</option>
+                      </select>
+                    </label>
+                    <label>API Key (only if using cloud vision)
+                      <input type="password" id="vision-api-key" placeholder="Stored only in your browser session" />
+                    </label>
+                  </div>
+                </details>
+
+                <div id="photo-previews" class="previews-grid hidden">
+                  <div>
+                    <div class="preview-label">Uploaded Image</div>
+                    <img id="uploaded-preview" alt="Uploaded equation" />
+                  </div>
+                  <div>
+                    <div class="preview-label">Preprocessed Binary View</div>
+                    <img id="preprocessed-preview" alt="Preprocessed equation" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>2. Recognized Equation & Solution</h3>
+                  <span class="badge" id="ocr-engine-badge">Ready</span>
+                </div>
+
+                <label class="field-label">Detected Equation (editable — fix any symbol and re-solve)</label>
+                <div class="inline-action">
+                  <input type="text" id="ocr-recognized-input" class="expr-input sm" placeholder="Detected equation appears here..." />
+                  <button type="button" class="pill-btn" id="ocr-resolve-btn">Solve</button>
+                </div>
+
+                <div class="solution-card" id="ocr-solution-card">
+                  <div class="placeholder-msg">Upload or draw a picture of an equation to extract and solve it automatically.</div>
+                </div>
+
+                <div class="result-actions">
+                  <button type="button" class="mini-btn" id="ocr-to-graph-btn">Plot in Graph</button>
+                  <button type="button" class="mini-btn" id="ocr-to-algebra-btn">Open in Algebra</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: ALGEBRA & EQUATIONS -->
+          <div class="tab-pane" id="tab-algebra">
+            <div class="card">
+              <h3>Equation, System, Inequality & Symbolic Algebra Solver</h3>
+              <p class="hint-text">Enter single equations (<code>2x^2 - 5x + 2 = 0</code>), inequalities (<code>3x - 7 &gt; 5</code>), or systems separated by semicolons (<code>2x + y = 7; x - y = 2</code>).</p>
+              <textarea id="alg-input" class="code-textarea" rows="3" placeholder="2x^2 - 5x + 2 = 0"></textarea>
+              <div class="form-row">
+                <label>Solve for variable (optional)
+                  <input type="text" id="alg-var" placeholder="auto (e.g. x)" class="sm-input" />
+                </label>
+                <div class="btn-group">
+                  <button type="button" class="pill-btn alg-action-btn" data-action="solve">Solve</button>
+                  <button type="button" class="tool-btn alg-action-btn" data-action="simplify">Simplify</button>
+                  <button type="button" class="tool-btn alg-action-btn" data-action="expand">Expand</button>
+                  <button type="button" class="tool-btn alg-action-btn" data-action="factor">Factor</button>
+                  <button type="button" class="tool-btn alg-action-btn" data-action="apart">Partial Fractions</button>
+                </div>
+              </div>
+              <div class="sample-bar">
+                <span>Examples:</span>
+                <button type="button" class="mini-btn alg-ex" data-eq="x^2 - 5x + 6 = 0">Quadratic</button>
+                <button type="button" class="mini-btn alg-ex" data-eq="2x + y = 10; 3x - 2y = 1">System 2×2</button>
+                <button type="button" class="mini-btn alg-ex" data-eq="x^2 - 9 <= 0">Inequality</button>
+                <button type="button" class="mini-btn alg-ex" data-eq="(x^2 - 1)/(x - 1)">Rational</button>
+              </div>
+              <div class="solution-card" id="alg-output">
+                <div class="placeholder-msg">Enter an equation or expression above and click Solve.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: CALCULUS -->
+          <div class="tab-pane" id="tab-calculus">
+            <div class="card">
+              <h3>Calculus & Differential Equations</h3>
+              <div class="segmented" id="calc-op-tabs">
+                <button type="button" class="seg-btn active" data-calcop="derivative">Derivative</button>
+                <button type="button" class="seg-btn" data-calcop="integral">Integral</button>
+                <button type="button" class="seg-btn" data-calcop="limit">Limit</button>
+                <button type="button" class="seg-btn" data-calcop="series">Taylor Series</button>
+                <button type="button" class="seg-btn" data-calcop="sum">Sum ∑</button>
+                <button type="button" class="seg-btn" data-calcop="product">Product ∏</button>
+                <button type="button" class="seg-btn" data-calcop="ode">ODE Solver</button>
+              </div>
+
+              <div class="form-grid" style="margin-top: 14px;">
+                <label class="span-2">Expression / ODE
+                  <input type="text" id="calc-expr" class="expr-input sm" placeholder="e.g. x^3 * sin(x)" />
+                </label>
+                <label>Variable
+                  <input type="text" id="calc-var" value="x" />
+                </label>
+                <label id="calc-order-wrap">Order / Terms
+                  <input type="number" id="calc-order" value="1" min="1" max="15" />
+                </label>
+                <label id="calc-point-wrap">At Point (optional)
+                  <input type="text" id="calc-point" placeholder="e.g. 0 or pi/2" />
+                </label>
+                <label id="calc-lower-wrap" class="hidden">Lower Bound
+                  <input type="text" id="calc-lower" placeholder="e.g. 0" />
+                </label>
+                <label id="calc-upper-wrap" class="hidden">Upper Bound
+                  <input type="text" id="calc-upper" placeholder="e.g. pi or oo" />
+                </label>
+                <label id="calc-dir-wrap" class="hidden">Direction
+                  <select id="calc-dir">
+                    <option value="+-">Two-sided (+-)</option>
+                    <option value="+">From Right (+)</option>
+                    <option value="-">From Left (-)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="form-row">
+                <button type="button" class="pill-btn" id="calc-run-btn">Compute Calculus</button>
+                <div class="sample-bar">
+                  <button type="button" class="mini-btn calc-ex" data-op="derivative" data-expr="x^3 * exp(x)" data-pt="1">d/dx (x³eˣ)</button>
+                  <button type="button" class="mini-btn calc-ex" data-op="integral" data-expr="x * sin(x)" data-lo="0" data-hi="pi">∫₀^π x sin(x) dx</button>
+                  <button type="button" class="mini-btn calc-ex" data-op="limit" data-expr="sin(x)/x" data-pt="0">lim sin(x)/x</button>
+                  <button type="button" class="mini-btn calc-ex" data-op="ode" data-expr="y'' + 4*y = 0">y'' + 4y = 0</button>
+                </div>
+              </div>
+
+              <div class="solution-card" id="calc-output">
+                <div class="placeholder-msg">Choose a calculus operation and click Compute.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: 2D GRAPHING -->
+          <div class="tab-pane" id="tab-graph">
+            <div class="split-graph">
+              <div class="card">
+                <h3>Functions to Plot</h3>
+                <div id="graph-expr-list" class="graph-expr-list">
+                  <div class="graph-expr-row">
+                    <span class="color-dot" style="background:#38bdf8"></span>
+                    <input type="text" class="graph-fn-input" value="sin(x)" placeholder="f(x) e.g. x^2 - 4" />
+                  </div>
+                  <div class="graph-expr-row">
+                    <span class="color-dot" style="background:#34d399"></span>
+                    <input type="text" class="graph-fn-input" value="0.2*x^2 - 1" placeholder="g(x)" />
+                  </div>
+                  <div class="graph-expr-row">
+                    <span class="color-dot" style="background:#f472b6"></span>
+                    <input type="text" class="graph-fn-input" value="" placeholder="h(x)" />
+                  </div>
+                </div>
+                <div class="form-grid compact" style="margin-top: 10px;">
+                  <label>x min <input type="number" id="graph-xmin" value="-10" step="1" /></label>
+                  <label>x max <input type="number" id="graph-xmax" value="10" step="1" /></label>
+                </div>
+                <div class="btn-group" style="margin-top: 10px;">
+                  <button type="button" class="pill-btn" id="graph-plot-btn">Plot</button>
+                  <button type="button" class="tool-btn" id="graph-zoom-in">Zoom +</button>
+                  <button type="button" class="tool-btn" id="graph-zoom-out">Zoom −</button>
+                  <button type="button" class="tool-btn" id="graph-reset-btn">Reset</button>
+                </div>
+                <div id="graph-roots-info" class="roots-box"></div>
+              </div>
+
+              <div class="card graph-canvas-card">
+                <div class="graph-hud">
+                  <span id="graph-coords">Move cursor over plot to inspect (x, y) — drag to pan, wheel to zoom</span>
+                </div>
+                <canvas id="graph-canvas" width="760" height="480"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 6: MATRICES -->
+          <div class="tab-pane" id="tab-matrix">
+            <div class="card">
+              <h3>Matrix & Linear Algebra Calculator</h3>
+              <div class="split-two">
+                <div>
+                  <div class="matrix-header">
+                    <strong>Matrix A</strong>
+                    <label>Rows <input type="number" id="mat-a-rows" value="3" min="1" max="6" class="tiny-num" /></label>
+                    <label>Cols <input type="number" id="mat-a-cols" value="3" min="1" max="6" class="tiny-num" /></label>
+                  </div>
+                  <div id="matrix-a-grid" class="matrix-grid"></div>
+                </div>
+                <div>
+                  <div class="matrix-header">
+                    <strong>Matrix B / Vector b</strong>
+                    <label>Rows <input type="number" id="mat-b-rows" value="3" min="1" max="6" class="tiny-num" /></label>
+                    <label>Cols <input type="number" id="mat-b-cols" value="3" min="1" max="6" class="tiny-num" /></label>
+                  </div>
+                  <div id="matrix-b-grid" class="matrix-grid"></div>
+                </div>
+              </div>
+
+              <div class="btn-group" style="margin-top: 14px;">
+                <button type="button" class="pill-btn mat-op-btn" data-mop="add">A + B</button>
+                <button type="button" class="pill-btn mat-op-btn" data-mop="sub">A − B</button>
+                <button type="button" class="pill-btn mat-op-btn" data-mop="mul">A × B</button>
+                <button type="button" class="tool-btn mat-op-btn" data-mop="det">det(A)</button>
+                <button type="button" class="tool-btn mat-op-btn" data-mop="inv">A⁻¹</button>
+                <button type="button" class="tool-btn mat-op-btn" data-mop="transpose">Aᵀ</button>
+                <button type="button" class="tool-btn mat-op-btn" data-mop="rref">RREF(A)</button>
+                <button type="button" class="tool-btn mat-op-btn" data-mop="rank">rank(A)</button>
+                <button type="button" class="tool-btn mat-op-btn" data-mop="trace">trace(A)</button>
+                <button type="button" class="tool-btn mat-op-btn" data-mop="eigen">Eigen(A)</button>
+                <button type="button" class="tool-btn mat-op-btn" data-mop="lu">LU(A)</button>
+                <button type="button" class="tool-btn mat-op-btn" data-mop="solve">Solve Ax = B[:,0]</button>
+              </div>
+
+              <div class="solution-card" id="mat-output">
+                <div class="placeholder-msg">Edit cells (supports fractions & symbols like 1/2, pi) and choose an operation.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 7: STATISTICS & PROBABILITY -->
+          <div class="tab-pane" id="tab-stats">
+            <div class="card">
+              <div class="segmented" id="stats-mode-tabs">
+                <button type="button" class="seg-btn active" data-smode="descriptive">Descriptive Stats</button>
+                <button type="button" class="seg-btn" data-smode="regression">Linear Regression</button>
+                <button type="button" class="seg-btn" data-smode="distribution">Probability Distributions</button>
+              </div>
+
+              <!-- Descriptive -->
+              <div id="stats-descriptive-pane" style="margin-top: 14px;">
+                <label class="field-label">Dataset (comma or space separated numbers)</label>
+                <textarea id="stats-data-input" class="code-textarea" rows="2">12, 15, 18, 22, 22, 25, 29, 31, 35, 40</textarea>
+                <button type="button" class="pill-btn" id="stats-desc-btn" style="margin-top:8px;">Analyze Dataset</button>
+                <div class="stats-grid" id="stats-desc-output"></div>
+                <canvas id="stats-hist-canvas" width="640" height="200" class="hidden" style="margin-top:12px;"></canvas>
+              </div>
+
+              <!-- Regression -->
+              <div id="stats-regression-pane" class="hidden" style="margin-top: 14px;">
+                <div class="form-grid">
+                  <label>X Values <input type="text" id="reg-x-input" value="1, 2, 3, 4, 5, 6" /></label>
+                  <label>Y Values <input type="text" id="reg-y-input" value="2.1, 3.9, 6.2, 8.1, 9.8, 12.2" /></label>
+                </div>
+                <button type="button" class="pill-btn" id="stats-reg-btn" style="margin-top:8px;">Compute Regression</button>
+                <div class="solution-card" id="stats-reg-output"></div>
+                <canvas id="stats-reg-canvas" width="640" height="240" class="hidden" style="margin-top:12px;"></canvas>
+              </div>
+
+              <!-- Distributions -->
+              <div id="stats-distribution-pane" class="hidden" style="margin-top: 14px;">
+                <div class="form-grid">
+                  <label>Distribution
+                    <select id="dist-type">
+                      <option value="normal">Normal (μ, σ)</option>
+                      <option value="binomial">Binomial (n, p)</option>
+                      <option value="poisson">Poisson (λ)</option>
+                    </select>
+                  </label>
+                  <label id="dist-p1-lbl">Mean μ <input type="number" id="dist-p1" value="0" step="any" /></label>
+                  <label id="dist-p2-lbl">Std Dev σ <input type="number" id="dist-p2" value="1" step="any" /></label>
+                  <label id="dist-x-lbl">Value x / k <input type="number" id="dist-x" value="1.96" step="any" /></label>
+                </div>
+                <button type="button" class="pill-btn" id="stats-dist-btn" style="margin-top:10px;">Calculate Probability</button>
+                <div class="solution-card" id="stats-dist-output"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 8: PROGRAMMER & NUMBER THEORY -->
+          <div class="tab-pane" id="tab-programmer">
+            <div class="split-two">
+              <div class="card">
+                <h3>Base Converter & Bitwise Operations</h3>
+                <div class="form-grid">
+                  <label>Input Value <input type="text" id="prog-val" value="255" /></label>
+                  <label>Input Base
+                    <select id="prog-base">
+                      <option value="10" selected>DEC (10)</option>
+                      <option value="16">HEX (16)</option>
+                      <option value="8">OCT (8)</option>
+                      <option value="2">BIN (2)</option>
+                    </select>
+                  </label>
+                  <label>Second Operand B (for bitwise) <input type="text" id="prog-b" value="15" /></label>
+                  <label>Bit Width
+                    <select id="prog-bits">
+                      <option value="8">8-bit</option>
+                      <option value="16">16-bit</option>
+                      <option value="32" selected>32-bit</option>
+                      <option value="64">64-bit</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="btn-group" style="margin-top: 10px;">
+                  <button type="button" class="pill-btn prog-op" data-pop="convert">Convert</button>
+                  <button type="button" class="tool-btn prog-op" data-pop="and">A AND B</button>
+                  <button type="button" class="tool-btn prog-op" data-pop="or">A OR B</button>
+                  <button type="button" class="tool-btn prog-op" data-pop="xor">A XOR B</button>
+                  <button type="button" class="tool-btn prog-op" data-pop="not">NOT A</button>
+                  <button type="button" class="tool-btn prog-op" data-pop="shl">A &lt;&lt; B</button>
+                  <button type="button" class="tool-btn prog-op" data-pop="shr">A &gt;&gt; B</button>
+                </div>
+                <div class="solution-card" id="prog-output"></div>
+              </div>
+
+              <div class="card">
+                <h3>Number Theory & Modular Arithmetic</h3>
+                <div class="form-grid">
+                  <label>Integer n <input type="number" id="nt-n" value="360" /></label>
+                  <label>Integer m / exp (optional) <input type="number" id="nt-m" value="48" /></label>
+                  <label>Modulus (optional) <input type="number" id="nt-mod" value="1000000007" /></label>
+                </div>
+                <button type="button" class="pill-btn" id="nt-run-btn" style="margin-top: 10px;">Analyze Integer</button>
+                <div class="solution-card" id="nt-output"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 9: UNITS & FINANCE -->
+          <div class="tab-pane" id="tab-units">
+            <div class="split-two">
+              <div class="card">
+                <h3>Universal Unit Converter</h3>
+                <div class="form-grid">
+                  <label>Category
+                    <select id="unit-category"></select>
+                  </label>
+                  <label>Value
+                    <input type="number" id="unit-value" value="1" step="any" />
+                  </label>
+                  <label>From
+                    <select id="unit-from"></select>
+                  </label>
+                  <label>To
+                    <select id="unit-to"></select>
+                  </label>
+                </div>
+                <div class="btn-group" style="margin-top: 10px;">
+                  <button type="button" class="pill-btn" id="unit-convert-btn">Convert</button>
+                  <button type="button" class="tool-btn" id="unit-swap-btn">⇄ Swap</button>
+                </div>
+                <div class="solution-card" id="unit-output"></div>
+              </div>
+
+              <div class="card">
+                <h3>Financial Calculator</h3>
+                <div class="segmented" id="fin-mode-tabs">
+                  <button type="button" class="seg-btn active" data-fmode="compound">Compound Interest</button>
+                  <button type="button" class="seg-btn" data-fmode="loan">Loan / EMI</button>
+                  <button type="button" class="seg-btn" data-fmode="cagr">CAGR</button>
+                </div>
+                <div class="form-grid" style="margin-top: 12px;">
+                  <label id="fin-p1-lbl">Principal / Start ($) <input type="number" id="fin-p1" value="10000" step="any" /></label>
+                  <label id="fin-p2-lbl">Annual Rate (%) / End ($) <input type="number" id="fin-p2" value="7.5" step="any" /></label>
+                  <label>Years <input type="number" id="fin-years" value="10" step="any" /></label>
+                  <label id="fin-n-lbl">Compounds / Year <input type="number" id="fin-n" value="12" step="1" /></label>
+                </div>
+                <button type="button" class="pill-btn" id="fin-calc-btn" style="margin-top: 10px;">Calculate</button>
+                <div class="solution-card" id="fin-output"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide-out History Drawer -->
+        <aside class="history-drawer hidden" id="history-drawer">
+          <div class="history-header">
+            <strong>History</strong>
+            <button type="button" class="mini-btn" id="clear-history-btn">Clear</button>
+          </div>
+          <div id="history-list" class="history-list">
+            <div class="placeholder-msg">No calculations yet.</div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
